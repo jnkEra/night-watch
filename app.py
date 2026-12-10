@@ -494,6 +494,25 @@ async def health():
     return {"status": "ok"}
 
 
+@app.get("/selftest")
+async def selftest():
+    """Compiles one fresh rule with the LLM to prove the API key works."""
+    import os, time
+    text = ("If the customer has failed to log in 3 or more times in the 30 minutes before this event, "
+            "and the amount is at least 20000 Taka, decline it as an account takeover, freeze the account, "
+            "and don't check any further rules.")
+    t0 = time.time()
+    try:
+        res = await compiler._compile_text(text + f" ", asyncio.get_running_loop().time() + 15)
+        return {"ok": True, "seconds": round(time.time() - t0, 2), "compiled": res,
+                "provider": os.environ.get("LLM_PROVIDER", "gemini"),
+                "model": os.environ.get("LLM_MODEL") or "default"}
+    except Exception as e:
+        return {"ok": False, "seconds": round(time.time() - t0, 2), "error": repr(e)[:800],
+                "provider": os.environ.get("LLM_PROVIDER", "gemini"),
+                "key_set": bool(os.environ.get("LLM_API_KEY"))}
+
+
 @app.get("/")
 async def root():
     return {"service": "Night Watch", "status": "ok"}
