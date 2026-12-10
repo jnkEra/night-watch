@@ -326,6 +326,8 @@ def money_out(sess, ev, t):
         decision = max((r["decision"] for r in matched), key=lambda d: SEVERITY[d])
         reasons = []
         for r in matched:
+            if r["decision"] != decision:
+                continue  # only reasons of rules whose decision won
             if r["reason"] != "NONE" and r["reason"] not in reasons:
                 reasons.append(r["reason"])
         if not reasons:
