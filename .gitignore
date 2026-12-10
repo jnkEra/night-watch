@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+.env
+rule_cache.json.tmp
